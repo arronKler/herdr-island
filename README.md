@@ -21,7 +21,9 @@ a real pane terminal, and a composer you can drop anywhere.
 
 </div>
 
-![The Herdr Island deck open over a macOS desktop](site/assets/screens/running.webp)
+<p align="center">
+  <img src="site/assets/screens/running.webp" width="616" alt="The Herdr Island deck open over a macOS desktop">
+</p>
 
 <p align="center"><sub>The deck, a running task, and a queued reply. The app interface is currently Simplified Chinese; the website and docs are bilingual.</sub></p>
 

@@ -20,7 +20,9 @@ Island 把状态放进屏幕顶部的凹口两侧，提供任务台、真实终�
 
 </div>
 
-![Herdr Island 任务台浮在 macOS 桌面上](site/assets/screens/running.webp)
+<p align="center">
+  <img src="site/assets/screens/running.webp" width="616" alt="Herdr Island 任务台浮在 macOS 桌面上">
+</p>
 
 <p align="center"><sub>任务台、运行中的任务和一条排队回复。应用界面为简体中文；官网与文档提供中英文两版。</sub></p>
 

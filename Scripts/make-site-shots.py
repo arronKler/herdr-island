@@ -6,8 +6,9 @@ Run after `HerdrIsland --render <directory>`:
     Scripts/make-site-shots.py <render-directory> <site-directory>
 
 The renderer writes each scene's panel frame into manifest.json, so the crop
-is exact instead of guessed. Inputs are rasterized at 2x, which keeps text
-sharp when the site shows a panel at its logical size on a Retina display.
+is exact instead of guessed. Inputs are rasterized at 2x and encoded as
+lossless WebP so UI text, hairline borders, and status dots stay crisp without
+4:2:0 chroma subsampling when shown at logical size on a Retina display.
 """
 
 from __future__ import annotations
@@ -86,7 +87,7 @@ def main() -> int:
         cropped.save(png)
         output = target_dir / f"{name}.webp"
         subprocess.run(
-            ["cwebp", "-quiet", "-q", "90", str(png), "-o", str(output)],
+            ["cwebp", "-quiet", "-lossless", "-z", "9", str(png), "-o", str(output)],
             check=True,
         )
         png.unlink()
