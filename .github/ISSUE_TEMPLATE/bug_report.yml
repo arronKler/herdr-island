@@ -1,0 +1,89 @@
+name: Bug Report
+description: Report a crash, protocol mismatch, layout issue, or unexpected behavior in Herdr Island.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Before submitting, please check the [FAQ](https://arronkler.github.io/herdr-island/faq.html) and [Known Issues](https://arronkler.github.io/herdr-island/known-issues.html).
+
+  - type: input
+    id: island_version
+    attributes:
+      label: Herdr Island version
+      description: Copy from **Settings → Environment** (设置 → 环境), or note the commit SHA if built from source.
+      placeholder: e.g. 0.3.4 (or commit sha)
+    validations:
+      required: true
+
+  - type: input
+    id: macos_version
+    attributes:
+      label: macOS version
+      description: Minimum supported version is macOS 14.
+      placeholder: e.g. macOS 15.1 (24B83)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: notch_status
+    attributes:
+      label: Mac model & notch status
+      description: Select the display setup where the issue occurred, and include your Mac model below if relevant.
+      options:
+        - Notch Mac
+        - Non-notch Mac
+        - External display
+    validations:
+      required: true
+
+  - type: input
+    id: mac_model
+    attributes:
+      label: Mac model (optional)
+      placeholder: e.g. MacBook Pro 14-inch (M3 Pro)
+    validations:
+      required: false
+
+  - type: input
+    id: herdr_version
+    attributes:
+      label: Herdr version
+      description: "Herdr CLI/runtime version and protocol version if shown (default: Herdr 0.9.5 / protocol 22)."
+      placeholder: Herdr 0.9.5 / protocol 22
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem description & reproduction steps
+      description: What happened, what you expected to happen, and the minimal steps to reproduce it.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+
+        Expected:
+        Actual:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or protocol message
+      description: "Optional output from running with `--log <path>` or any protocol error shown in the detail terminal. Redact sensitive paths, prompts, or secrets."
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: redaction_check
+    attributes:
+      label: Privacy & redaction check
+      options:
+        - label: I confirm I have NOT pasted tokens, credentials, private source code, or full sensitive window screenshots.
+          required: true

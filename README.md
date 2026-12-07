@@ -36,8 +36,8 @@ of the screen you already glance at.
 - **Herdr stays in charge.** Island does not replace Herdr, wrap the agents, or talk to model
   vendors directly. It reads Herdr's state and dispatches work back through Herdr.
 - **Local by design.** No account, telemetry, analytics, or persistent background service.
-  Prompts, screenshots, and attachments stay on this Mac. The only network requests are the
-  daily update check and update download from GitHub.
+  Prompts, screenshots, and attachments stay on this Mac. Network access is limited to the
+  daily update check/download from GitHub and the Herdr download after you press Install.
 - **A real terminal when you need it.** The detail view attaches to the agent's actual pane,
   not a log viewer or a copy of the output.
 
@@ -99,6 +99,21 @@ small bead. Releasing opens the shared delivery composer anchored above the drop
 
 Hold `⌥` while dragging to lock the window under the pointer instead. Window and drop surfaces
 share the same composer, so the recipient, attachments, queueing, and refusal rules are identical.
+
+### Bring content to the composer
+
+- Drop files, an image, or selected text onto the droplet to open the shared composer.
+- Paste a copied image or Finder files with `⌘V` in any delivery card. Images become private
+  local PNG attachments; file URLs remain references. Plain text pastes at the cursor.
+- Choose **投递剪贴板内容…** in the menu bar to start with the current clipboard contents.
+- Select text or Finder files, then choose **Services → 交给 Herdr Island**. Text selections
+  also offer **总结 / 解释 / 翻译** when the prompt is empty; each action drafts an editable request.
+  The service is registered by the packaged app; macOS may require reopening it or enabling the
+  service in Keyboard settings after installation.
+
+These actions prepare a draft. Press Send or `⌘Return` to deliver it. Importing attachments disables
+Send until the read completes, and closing a card prevents a late import from reaching a new one.
+The clipboard is read only on an explicit action; Island keeps no clipboard history.
 
 ### Tasks that need a window
 
@@ -251,7 +266,8 @@ and answer in the detail terminal or in Herdr.
 | Automation | Bringing the Herdr pane forward in Ghostty | The exact jump is unavailable; the pane is still focused |
 
 There is no account, telemetry, or analytics. Prompts, screenshots, and attachments stay on this
-Mac. Island's only network requests are the daily appcast check and update download from GitHub.
+Mac. Network access is limited to the daily appcast check/update download from GitHub and, only after
+you press Install, the manifest from herdr.dev and the HTTPS archive it identifies.
 Data on disk is limited to:
 
 - **Screenshots:** `~/Library/Application Support/HerdrIsland/Captures/`, newest 50.
@@ -441,6 +457,9 @@ is in [Known issues](https://arronkler.github.io/herdr-island/known-issues.html)
 | [Known issues](https://arronkler.github.io/herdr-island/known-issues.html) | Current limits, conditions, and workarounds |
 | [What it reads](https://arronkler.github.io/herdr-island/what-it-reads.html) | Every Herdr call, macOS read, local write, and permission |
 | [Uninstall](https://arronkler.github.io/herdr-island/uninstall.html) | Remove the app, data, preferences, and permissions |
+| [Changelog](CHANGELOG.md) | Release history and unreleased changes |
+| [Contributing](CONTRIBUTING.md) | Development setup, architecture rules, and pull request checklist |
+| [Security](SECURITY.md) | Security invariants, network boundaries, and vulnerability reporting |
 | [Terminal verification](docs/terminal-verification-2026-11-10.md) | Live terminal behavior and uncovered protocol features |
 | [Performance baseline](docs/performance-baseline-2026-11-06.md) | Original measurements and environment |
 | [Performance optimization](docs/performance-optimization-2026-11-06.md) | Parallel optimization results and remaining gaps |
@@ -451,7 +470,9 @@ remembers a manual switch.
 
 ## Contributing
 
-Issues and pull requests are welcome.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full
+development guide and [SECURITY.md](SECURITY.md) for security boundaries and vulnerability
+reporting.
 
 - For a bug report, include the Island version from **Settings → Environment**, macOS version,
   Mac model and notch status, Herdr version, any protocol message, reproduction steps, and
@@ -460,7 +481,7 @@ Issues and pull requests are welcome.
   anything sensitive and keep only a minimal reproduction.
 - Before sending a pull request, run `swift test`. Keep `IslandCore` free of AppKit and Herdr
   dependencies, keep Herdr facts at the `HerdrKit` boundary, and do not add network requests,
-  telemetry, or background services beyond the Sparkle update check.
+  telemetry, or background services beyond the documented updater and user-initiated Herdr installer.
 
 Agent names and logos are trademarks of their respective owners.
 
@@ -471,6 +492,8 @@ Agent names and logos are trademarks of their respective owners.
 - [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) — the terminal renderer used by the
   detail view.
 - [Sparkle](https://github.com/sparkle-project/Sparkle) — signed appcast updates.
+- [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) (MIT License) — agent mark
+  vector paths used for identification in the deck and composers.
 - The agent vendors whose official marks identify each row in the deck.
 
 ## License

@@ -115,6 +115,14 @@ introducing colors inline.
   which holds all 13 marks. No approximations and no font glyphs.
 - The access point does not animate slowly. A delayed island or droplet defeats the point of the
   app.
+- Standard text-editing keys in an island panel go through `IslandEditKeys.forward`, not a menu.
+  The app installs no `NSApp.mainMenu`, so ⌘A, ⌘C, ⌘X, ⌘Z, and ⌘V have no menu route and the field
+  editor never receives them. `IslandPanel.performKeyEquivalent` forwards the matching responder
+  action before the event falls through, and only when the first responder is a field editor.
+  ⌘V additionally goes through `ComposerPaste` so a file or image lands in the open draft. Both
+  panel hosts set `handlePaste`, so a new compose host must too.
+  `ISLAND_COMPOSER_WINDOW_TEST=1 swift test --filter ComposerPasteInteractionTests` exercises the
+  real key path and needs a window server.
 
 ## Boundaries to keep
 
@@ -122,10 +130,8 @@ introducing colors inline.
   appcast on GitHub daily. `HerdrInstaller` in `Sources/HerdrKit` fetches `herdr.dev/latest.json`
   and the matching archive, but only after the user presses the install button in the setup card.
   Nothing else opens a socket to the internet; do not add a third without treating it as a
-  documentation change. `site/what-it-reads.html` currently names only the Sparkle path, so a
-  change here should also close that gap in the copy.
+  documentation change. `site/what-it-reads.html` and its Chinese counterpart name both paths, so
+  keep them in step with this list.
 - No telemetry, no background service, no login item, no LaunchAgent.
 - `LSUIElement` is set; the app is an accessory and does not appear in the Dock.
 - Commit messages use a conventional `type: summary` prefix (`feat:`, `fix:`, `test:`, `docs:`).
-- `decisions.tsv` is a historical design log, last appended in November 2026 and not referenced by
-  the README. Do not treat it as a required step for new work.

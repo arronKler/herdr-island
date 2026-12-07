@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose an improvement or new workflow for Herdr Island.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What workflow gap or friction are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed workflow
+      description: How should this work in Herdr Island (surface, shortcut, interaction, or setting)?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component_scope
+    attributes:
+      label: Island vs. Herdr runtime
+      description: Island is a macOS front end for Herdr; agent execution, workspaces, and terminal protocol belong to the Herdr runtime (herdrdev/herdr).
+      options:
+        - Herdr Island (macOS UI, surfaces, shortcuts, composer)
+        - Herdr runtime (agent execution, workspaces, protocol)
+        - Both / Not sure
+    validations:
+      required: true

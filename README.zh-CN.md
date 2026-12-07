@@ -30,7 +30,7 @@ Herdr 是执行层：创建 workspace、启动 agent、提交任务、维护终�
 
 - **屏幕顶端就是状态栏。** 收起时 Island 只占菜单栏高度。左耳告诉你有人需要你处理；右耳显示运行、完成或空闲。
 - **Herdr 仍然是执行者。** Island 不替代 Herdr，不包裹 agent，也不直接连接模型厂商。它读取 Herdr 的状态，再通过 Herdr 派发任务。
-- **本地优先。** 没有账号、遥测、分析或常驻后台服务。任务、截图和附件都留在这台 Mac 上。唯一的网络请求是每天检查更新并从 GitHub 下载新版本。
+- **本地优先。** 没有账号、遥测、分析或常驻后台服务。任务、截图和附件都留在这台 Mac 上。联网仅用于从 GitHub 检查和下载更新，以及你点击安装后下载 Herdr。
 - **需要时，终端是真的。** 详情视图连接 agent 的实际 pane，不是日志查看器，也不是输出的副本。
 
 ## 界面
@@ -90,6 +90,15 @@ Herdr 是执行层：创建 workspace、启动 agent、提交任务、维护终�
 上下文是 best-effort。权限缺失或目标应用没有暴露相应属性时，字段为空，投递仍然继续。截图保存在 `~/Library/Application Support/HerdrIsland/Captures/`（保留最新 50 张），prompt 中只带绝对路径；锁定期间不会持续截屏。
 
 窗口锁定只支持当前 Space、当前屏幕上的窗口。窗口关闭再打开会改变 `windowID`；受 DRM 或安全保护的窗口可能只能截到黑屏。锁定只存在于本次运行期间。
+
+### 把内容带到投递框
+
+- 把文件、图片或选中文字拖到水滴，打开共享投递框。
+- 在任一投递卡片里按 `⌘V` 粘贴图片或 Finder 文件；图片转成本地私有 PNG 附件，文件保留路径引用。普通文字仍粘贴到光标处。
+- 菜单栏的 **投递剪贴板内容…** 使用当前这一次复制的内容起草任务。
+- 选中文字或 Finder 文件后，从右键 **服务 → 交给 Herdr Island** 打开投递框。存在选区且输入为空时，显示 **总结 / 解释 / 翻译**，点击只起草，可继续编辑。
+
+这些入口都不自动发送；点击发送或按 `⌘Return` 后仍遵循统一的发送、排队和拒绝规则。读取附件期间暂不能发送；关闭卡片后，延迟结果不会写入下一张卡片。系统服务由安装包注册，首次安装后可能需要重新打开应用或在键盘设置里启用。剪贴板只在明确操作时读取，没有后台历史。
 
 ### 支持的 agent
 
@@ -188,7 +197,7 @@ Island 不会自动批准 blocked agent。它不会代发 `y`、Enter 或任何�
 | 辅助功能 | 读取锁定窗口的选中文本、网页地址和文档路径 | 这些字段为空；仍可发送 |
 | Automation | 在 Ghostty 中把 Herdr pane 带到前台 | 无法精确跳转；仍会聚焦 pane |
 
-没有账号、遥测或分析。任务、截图和附件都留在这台 Mac 上。唯一的网络请求是每天检查 appcast 和从 GitHub 下载更新。磁盘上的数据只有：
+没有账号、遥测或分析。任务、截图和附件都留在这台 Mac 上。联网仅用于从 GitHub 检查和下载更新，以及你点击安装后读取 herdr.dev 的清单并下载匹配的 Herdr 归档。磁盘上的数据只有：
 
 - **截图：** `~/Library/Application Support/HerdrIsland/Captures/`，保留最新 50 张。
 - **粘贴图片：** `~/Library/Caches/HerdrIsland/TerminalImages/`，目录 `0700`、文件 `0600`，单张最多 16 MB / 4000 万像素，超过 7 天后在下次打开终端或粘贴时清理。
@@ -331,6 +340,9 @@ ISLAND_BENCHMARK_CREATE=1 swift test --filter TaskCreationPerformanceTests/testL
 | [已知问题](https://arronkler.github.io/herdr-island/zh/known-issues.html) | 当前限制、触发条件和规避方式 |
 | [它读了什么](https://arronkler.github.io/herdr-island/zh/what-it-reads.html) | 每一次 Herdr 调用、macOS 读取、本地写入和权限 |
 | [卸载](https://arronkler.github.io/herdr-island/zh/uninstall.html) | 移除应用、数据、偏好设置和权限 |
+| [更新日志](CHANGELOG.md) | 版本发布记录与未发布改动 |
+| [贡献指南](CONTRIBUTING.md) | 本地开发、架构边界与 Pull Request 检查清单 |
+| [安全策略](SECURITY.md) | 安全边界、联网说明与漏洞反馈 |
 | [终端验证记录](docs/terminal-verification-2026-11-10.md) | 实时终端行为和尚未覆盖的协议能力 |
 | [性能基线](docs/performance-baseline-2026-11-06.md) | 原始测量数据和环境 |
 | [性能优化](docs/performance-optimization-2026-11-06.md) | 并行优化结果与剩余差距 |
@@ -339,11 +351,11 @@ ISLAND_BENCHMARK_CREATE=1 swift test --filter TaskCreationPerformanceTests/testL
 
 ## 参与贡献
 
-欢迎提 issue 和 pull request。
+欢迎提 issue 和 pull request。完整开发指南见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全边界与漏洞反馈见 [SECURITY.md](SECURITY.md)。
 
 - 报告 bug 时，请附上 **设置 → 环境** 里的 Island 版本、macOS 版本、Mac 型号和是否有屏幕凹口、Herdr 版本、协议提示、复现步骤，以及用 `--log <路径>` 生成的日志。
 - 不要在 issue 里粘贴 token、私有源码或完整窗口截图。脱敏后只保留最小复现所需的内容。
-- 提交 pull request 前先运行 `swift test`。保持 `IslandCore` 不依赖 AppKit 和 Herdr，把 Herdr 事实留在 `HerdrKit` 边界，不要添加 Sparkle 更新之外的网络请求、遥测或后台服务。
+- 提交 pull request 前先运行 `swift test`。保持 `IslandCore` 不依赖 AppKit 和 Herdr，把 Herdr 事实留在 `HerdrKit` 边界，不要添加文档约定的更新器和用户主动安装 Herdr 之外的网络请求、遥测或后台服务。
 
 Agent 名称和图标归各自所有者所有。
 
@@ -352,6 +364,7 @@ Agent 名称和图标归各自所有者所有。
 - [Herdr](https://github.com/herdrdev/herdr)：创建 workspace、运行 agent、维护终端会话的执行层。
 - [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm)：详情视图使用的终端渲染器。
 - [Sparkle](https://github.com/sparkle-project/Sparkle)：签名 appcast 自动更新。
+- [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons)（MIT 许可）：任务台与投递框中用于识别 agent 的矢量图标路径来源。
 - 为任务台每一行提供官方标记的各 agent 厂商。
 
 ## 许可

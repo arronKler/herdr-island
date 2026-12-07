@@ -3,6 +3,6 @@ build/
 .swiftpm/
 .DS_Store
 *.log
-.superdesign/tmp/
+.claude/
 /design-scratch/
 /log/

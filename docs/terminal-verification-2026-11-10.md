@@ -65,11 +65,9 @@ swift test -j 4
 
 最后一次各测试目标结果：`IslandCoreTests` 173/173 通过；`HerdrKitTests` 99 通过、3 可选跳过；`IslandAppTests` 10 通过、2 可选跳过。合计 282 通过、5 跳过、0 失败。被默认跳过的 Claude/Codex 附件用例另行启用并通过。跳过的性能、窗口捕获和其他模型测试不算验证通过。
 
-`swift build -c release -j 4` 退出码 0；应用包 ad-hoc 签名及 `codesign --verify --deep --strict` 通过，隔离 socket 的 `--print-state` 启动检查通过。已替换 `build/HerdrIsland.app` 并重新启动（新 PID 70377）；原 Herdr 服务 PID 2118 保持不变。只关闭并删除了本次隔离测试会话。
+`swift build -c release -j 4` 退出码 0；应用包 ad-hoc 签名及 `codesign --verify --deep --strict` 通过，隔离 socket 的 `--print-state` 启动检查通过。已替换并重启 `build/HerdrIsland.app`，原 Herdr 服务保持不变；本次隔离测试会话已关闭并删除。
 
 打包后可执行文件 SHA-256：`ea1fb463a33fd46f78b37d2f6fff8b785280742b2086c12170624de3a5bb5bc2`。
-
-本机日志：`/tmp/island-terminal-final-focused.log`、`/tmp/island-terminal-final-all.log`、`/tmp/island-terminal-app-final.log`、`/tmp/island-terminal-release.log`、`/tmp/island-terminal-release-smoke.log`。
 
 此前的真实终端结果属于上节版本，不能代替此次新增能力的验收。
 
@@ -79,4 +77,4 @@ swift test -j 4
 
 在独立 `island-terminal-qa-history-1110` 会话中，用 Release 配置执行 `HerdrTerminalTests` 和 `InteractiveTerminalTests.testLiveWheelScrollsHistoryAndMouseReportingApplication`，8 项全部通过，命令退出码 0。真实终端断言覆盖上翻历史时出现、回到底部及输入时隐藏、应用内鼠标滚动不触发、断开重连后的状态恢复。本次没有重跑无关测试目标。
 
-应用包签名验证和隔离 socket 启动检查通过，已更新并重启 `build/HerdrIsland.app`（PID 89990）；Herdr 服务 PID 2118 保持不变，测试会话已删除。当前应用可执行文件 SHA-256：`2ea76987a1625e0942a3ff0aab7b351c8b1d870f0a74cb211b4d72a6c4bb01a3`。日志：`/tmp/island-history-verify.log`、`/tmp/island-history-smoke.log`。
+应用包签名验证和隔离 socket 启动检查通过，已更新并重启 `build/HerdrIsland.app`；原 Herdr 服务保持不变，测试会话已删除。当前应用可执行文件 SHA-256：`2ea76987a1625e0942a3ff0aab7b351c8b1d870f0a74cb211b4d72a6c4bb01a3`。

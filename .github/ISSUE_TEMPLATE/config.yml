@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: FAQ
+    url: https://arronkler.github.io/herdr-island/faq.html
+    about: Installation, daily use, permissions, and troubleshooting.
+  - name: Known Issues
+    url: https://arronkler.github.io/herdr-island/known-issues.html
+    about: Current limits, conditions, and workarounds.
+  - name: Security Policy
+    url: https://github.com/arronKler/herdr-island/security/policy
+    about: Report a security vulnerability privately instead of opening a public issue.
