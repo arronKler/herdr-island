@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
 ### Added
 
 - Droplet drag-and-drop support for files, images, and selected text to open the shared delivery
@@ -19,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with selection quick-draft actions (**总结 / 解释 / 翻译**) when the prompt is empty.
 - Open-source CI workflow (`.github/workflows/ci.yml`), GitHub issue/PR templates, `AGENTS.md`,
   `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `CHANGELOG.md`.
+
+### Fixed
+
+- Encoded site screenshots as lossless WebP (eliminating 4:2:0 chroma subsampling and VP8 ringing
+  on dark UI text) and constrained the README hero screenshot to its 616pt logical width for sharp
+  1:1 Retina rendering.
 
 ## [0.3.4] - 2026-11-16
 
@@ -96,7 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of Herdr Island with notch status ears, completion peek, deck, detail view, quick
   task panel, and release pipeline.
 
-[Unreleased]: https://github.com/arronKler/herdr-island/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/arronKler/herdr-island/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/arronKler/herdr-island/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/arronKler/herdr-island/compare/v0.3.0...v0.3.4
 [0.3.0]: https://github.com/arronKler/herdr-island/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/arronKler/herdr-island/compare/v0.2.1...v0.2.2
