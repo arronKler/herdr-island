@@ -395,6 +395,7 @@ public enum IslandReducer {
                     drop.useWorktree = recovery.useWorktree
                     drop.creation = recovery.creation
                     drop.delivery.error = recovery.error
+                    drop.delivery.attachments = recovery.attachments
                     state.dropDraftRecovery = nil
                 }
                 state.drop = drop
@@ -553,6 +554,42 @@ public enum IslandReducer {
             return []
         case .addDeliveryAttachments(let surface, let paths):
             addAttachments(&state, surface: surface, paths: paths)
+            return []
+        case .beginDeliveryImport(let surface, let id, let importID):
+            guard let draft = deliveryDraft(state, surface: surface), draft.id == id,
+                  draft.isEditable else { return [] }
+            updateDelivery(&state, surface: surface) {
+                $0.importsInFlight.insert(importID)
+                $0.outcome = nil
+            }
+            if draft.outcome != nil { setCreation(&state, surface: surface, creation: nil) }
+            return []
+        case .importDeliveryContent(let surface, let id, let importID, let text, let paths, let warning):
+            guard let draft = deliveryDraft(state, surface: surface), draft.id == id,
+                  draft.isEditable else { return [] }
+            if let importID, !draft.importsInFlight.contains(importID) { return [] }
+            addAttachments(&state, surface: surface, paths: paths)
+            updateDelivery(&state, surface: surface) { draft in
+                if let importID { draft.importsInFlight.remove(importID) }
+                if !paths.isEmpty { draft.outcome = nil }
+                if let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    draft.text += draft.text.isEmpty ? text : "\n" + text
+                    draft.outcome = nil
+                }
+                let warnings = [draft.attachmentWarning, warning].compactMap { $0 }
+                draft.attachmentWarning = warnings.isEmpty ? nil : warnings.joined(separator: " ")
+            }
+            if draft.outcome != nil, !paths.isEmpty || text?.isEmpty == false {
+                setCreation(&state, surface: surface, creation: nil)
+            }
+            return []
+        case .applySelectionAction(let surface, let action):
+            updateDelivery(&state, surface: surface) { draft in
+                guard draft.isEditable, draft.trimmedText.isEmpty,
+                      draft.context.selectedText?.isEmpty == false else { return }
+                draft.text = action.prompt
+                draft.outcome = nil
+            }
             return []
         case .removeDeliveryAttachment(let surface, let path):
             updateDelivery(&state, surface: surface) { draft in
@@ -719,7 +756,7 @@ public enum IslandReducer {
 
     private static func saveDropDraftRecovery(_ state: inout IslandState) {
         guard let drop = state.drop, !drop.isBusy, !drop.didCreate, !drop.didSend,
-              !drop.trimmedDraft.isEmpty else { return }
+              !drop.trimmedDraft.isEmpty || !drop.delivery.attachments.isEmpty else { return }
         state.dropDraftRecovery = DropDraftRecovery(
             draft: drop.draft,
             kind: drop.kind,
@@ -728,6 +765,7 @@ public enum IslandReducer {
         )
         state.dropDraftRecovery?.creation = drop.creation
         state.dropDraftRecovery?.error = drop.error
+        state.dropDraftRecovery?.attachments = drop.delivery.attachments
     }
 
     /// A sent message is history, not a draft: only unsent text or files come
@@ -838,6 +876,7 @@ public enum IslandReducer {
         // Attaching a file must not clear its error and leave a spinner behind.
         let creationBlocked = creation(state, surface: surface)?.canRetry == false
         updateDelivery(&state, surface: surface) { draft in
+            guard draft.isEditable else { return }
             let merge = DeliveryAttachmentPolicy.merge(
                 existing: draft.attachments,
                 adding: paths

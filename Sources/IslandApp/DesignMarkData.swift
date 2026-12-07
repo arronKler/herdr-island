@@ -1,7 +1,7 @@
 import CoreGraphics
 
-// Generated from design/herdr-island-redesign.html (icon sprite).
-// Exact agent logo geometry in the design's 24x24 viewBox.
+// Agent mark vector paths (24x24 viewBox) derived from @lobehub/icons-static-svg 1.95.1 (MIT).
+// All brand marks are trademarks of their respective owners, used strictly for identification.
 enum DesignMarkData {
     struct Part {
         let path: String

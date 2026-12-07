@@ -87,8 +87,8 @@ enum RenderHarness {
             failures += 1
         }
 
-        for name in [FixtureName.summon, .summonNoContext] {
-            if let scene = renderSummon(Fixtures.presentation(named: name), into: directoryURL) {
+        for name in FixtureName.allCases where name.isSummon {
+            if let scene = renderSummon(Fixtures.presentation(named: name), name: name, into: directoryURL) {
                 scenes.append(scene)
             } else {
                 failures += 1
@@ -195,6 +195,7 @@ enum RenderHarness {
     @MainActor
     private static func renderSummon(
         _ presentation: IslandPresentation,
+        name: FixtureName,
         into directoryURL: URL
     ) -> [String: Any]? {
         guard let summon = presentation.summon else {
@@ -204,13 +205,16 @@ enum RenderHarness {
         let width = 720
         let height = 520
         let view = SummonRenderScene(summon: summon)
-        return rasterize(
+        var scene = rasterize(
             view,
             width: width,
             height: height,
-            name: "summon-\(summon.composer.hasWindow ? "context" : "plain")",
+            name: name == .summon ? "summon-context"
+                : name == .summonNoContext ? "summon-plain" : name.rawValue,
             into: directoryURL
         )
+        scene?["panel"] = ["x": 24.0, "y": 24.0, "width": 392.0, "height": Double(summon.height)]
+        return scene
     }
 
     @MainActor
@@ -692,7 +696,7 @@ struct ExternalDropScene: View {
             )
 
             windowMock(
-                title: "Feishu · 设计评审",
+                title: "Safari · 设计评审",
                 tint: Color(red: 0.24, green: 0.45, blue: 0.95),
                 frame: CGRect(x: 720, y: 120, width: 570, height: 430)
             )

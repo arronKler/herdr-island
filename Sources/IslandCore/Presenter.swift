@@ -241,6 +241,7 @@ public enum IslandPresenter {
         if composer.contextSummary != nil {
             height += 6 + 16
         }
+        if !composer.selectionActions.isEmpty { height += 8 + 28 }
         if !composer.attachments.isEmpty {
             let rows = attachmentRows(composer.attachments)
             height += 8 + CGFloat(rows) * 28 + CGFloat(rows - 1) * 4
@@ -482,7 +483,7 @@ public enum IslandPresenter {
                     ))
                 }
             }
-            if surface == .summon, state.accessibilityTrusted == false {
+            if surface == .summon, hasWindow, state.accessibilityTrusted == false {
                 notices.append(DeliveryNotice(
                     kind: .muted,
                     text: hasWindow ? "未授权辅助功能 · 只带窗口截图" : "未授权辅助功能 · 只发文字和文件",
@@ -497,7 +498,9 @@ public enum IslandPresenter {
         let canSubmit = decisionAllowsSend && draft.isEditable && !phaseBusy && retryable
 
         let title: String
-        if let outcome = draft.outcome {
+        if !draft.importsInFlight.isEmpty {
+            title = "读取附件…"
+        } else if let outcome = draft.outcome {
             switch outcome {
             case .queued: title = "已排队"
             case .sent: title = "已发送"
@@ -593,7 +596,10 @@ public enum IslandPresenter {
             isEditable: draft.isEditable && !phaseBusy,
             phaseLabel: nil,
             hasWindow: hasWindow,
-            contextSummary: surface == .summon ? summonContextSummary(state, draft: draft) : nil
+            contextSummary: surface == .summon ? summonContextSummary(state, draft: draft) : nil,
+            draftID: draft.id,
+            selectionActions: draft.trimmedText.isEmpty && draft.context.selectedText?.isEmpty == false
+                ? SelectionAction.allCases : []
         )
     }
 
@@ -617,6 +623,7 @@ public enum IslandPresenter {
         if let url = context.url, !url.isEmpty { parts.append("链接") }
         if let document = context.documentPath, !document.isEmpty { parts.append("文件") }
         if state.summon?.target != nil { parts.append("窗口截图") }
+        if !draft.attachments.isEmpty { parts.append("\(draft.attachments.count) 个附件") }
         return parts.isEmpty ? "仅文字" : parts.joined(separator: " · ")
     }
 

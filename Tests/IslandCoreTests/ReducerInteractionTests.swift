@@ -395,7 +395,7 @@ final class ReducerInteractionTests: XCTestCase {
     func testDropComposerSubmitCarriesEditsAndWorktreeBranch() throws {
         var state = IslandState()
         _ = state.apply(.beginDrop(
-            cwd: "/tmp/pairfob",
+            cwd: "/tmp/docs-site",
             kind: .claude,
             branch: "island/quiet-otter"
         ))
@@ -469,7 +469,7 @@ final class ReducerInteractionTests: XCTestCase {
 
     func testClosingADropKeepsItsTextForTheNextDrop() {
         var state = IslandState()
-        _ = state.apply(.beginDrop(cwd: "/tmp/pairfob", kind: .claude, branch: "island/quiet-otter"))
+        _ = state.apply(.beginDrop(cwd: "/tmp/docs-site", kind: .claude, branch: "island/quiet-otter"))
         _ = state.apply(.openDropComposer)
         _ = state.apply(.setDropDraft("Trace the flaky test"))
         _ = state.apply(.setDropKind(.codex))
@@ -488,7 +488,7 @@ final class ReducerInteractionTests: XCTestCase {
 
     func testDropSubmitRequiresADraftAndRestoresComposingOnFailure() throws {
         var state = IslandState()
-        _ = state.apply(.beginDrop(cwd: "/tmp/pairfob", kind: .claude, branch: "island/quiet-otter"))
+        _ = state.apply(.beginDrop(cwd: "/tmp/docs-site", kind: .claude, branch: "island/quiet-otter"))
         _ = state.apply(.openDropComposer)
 
         XCTAssertEqual(state.apply(.submitDropTask(name: "quiet-otter")), [])
@@ -501,7 +501,7 @@ final class ReducerInteractionTests: XCTestCase {
             if case .sendDelivery(let payload, let destination) = effects[0] {
                 XCTAssertEqual(
                     destination,
-                    .newTask(kind: .claude, cwd: "/tmp/pairfob", worktreeBranch: nil)
+                    .newTask(kind: .claude, cwd: "/tmp/docs-site", worktreeBranch: nil)
                 )
                 return payload
             }
@@ -526,13 +526,13 @@ final class ReducerInteractionTests: XCTestCase {
         let target = WindowTarget(
             windowID: 4242,
             ownerPID: 999,
-            appName: "Feishu",
-            bundleIdentifier: "com.bytedance.feishu",
+            appName: "Safari",
+            bundleIdentifier: "com.apple.Safari",
             title: "Q4 planning review",
             bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
         )
         _ = state.apply(.beginDrop(
-            cwd: "/tmp/pairfob",
+            cwd: "/tmp/docs-site",
             kind: .claude,
             branch: "island/quiet-otter"
         ))
@@ -618,13 +618,13 @@ final class ReducerInteractionTests: XCTestCase {
             WindowTarget(
                 windowID: 4242,
                 ownerPID: 999,
-                appName: "Feishu",
-                bundleIdentifier: "com.bytedance.feishu",
+                appName: "Safari",
+                bundleIdentifier: "com.apple.Safari",
                 title: "Q4 planning review",
                 bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
             ),
             kind: .claude,
-            cwd: "/tmp/pairfob"
+            cwd: "/tmp/docs-site"
         ))
 
         XCTAssertNil(state.drop)
@@ -651,13 +651,13 @@ final class ReducerInteractionTests: XCTestCase {
             WindowTarget(
                 windowID: 4242,
                 ownerPID: 999,
-                appName: "Feishu",
-                bundleIdentifier: "com.bytedance.feishu",
+                appName: "Safari",
+                bundleIdentifier: "com.apple.Safari",
                 title: "Q4 planning review",
                 bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
             ),
             kind: .claude,
-            cwd: "/tmp/pairfob"
+            cwd: "/tmp/docs-site"
         ))
 
         XCTAssertTrue(effects.isEmpty)
@@ -700,7 +700,7 @@ final class ReducerInteractionTests: XCTestCase {
     private func windowDropState() -> IslandState {
         var state = IslandState()
         _ = state.apply(.beginDrop(
-            cwd: "/tmp/pairfob",
+            cwd: "/tmp/docs-site",
             kind: .claude,
             branch: "island/quiet-otter"
         ))
@@ -709,8 +709,8 @@ final class ReducerInteractionTests: XCTestCase {
         _ = state.apply(.setDropWindow(WindowTarget(
             windowID: 4242,
             ownerPID: 999,
-            appName: "Feishu",
-            bundleIdentifier: "com.bytedance.feishu",
+            appName: "Safari",
+            bundleIdentifier: "com.apple.Safari",
             title: "Q4 planning review",
             bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
         )))

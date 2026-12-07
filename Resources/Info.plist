@@ -28,6 +28,19 @@
 	<string>Herdr Island focuses the Ghostty terminal that hosts Herdr.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict><key>default</key><string>交给 Herdr Island</string></dict>
+			<key>NSMessage</key><string>askIsland</string>
+			<key>NSPortName</key><string>HerdrIsland</string>
+			<key>NSSendTypes</key>
+			<array><string>public.utf8-plain-text</string><string>public.file-url</string><string>public.png</string><string>public.tiff</string></array>
+			<key>NSSendFileTypes</key><array><string>public.item</string></array>
+			<key>NSRequiredContext</key><dict/>
+		</dict>
+	</array>
 	<key>SUFeedURL</key>
 	<string>https://github.com/arronKler/herdr-island/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>

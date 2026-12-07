@@ -31,11 +31,13 @@ public enum FixtureName: String, CaseIterable, Sendable {
     case setupFailed
     case summon
     case summonNoContext
+    case summonSelection
+    case summonImported
 
     /// The summon has its own panel, so it renders outside the island scene.
     public var isSummon: Bool {
         switch self {
-        case .summon, .summonNoContext: true
+        case .summon, .summonNoContext, .summonSelection, .summonImported: true
         default: false
         }
     }
@@ -47,20 +49,20 @@ public enum Fixtures {
     static let target = WindowTarget(
         windowID: 4242,
         ownerPID: 999,
-        appName: "Feishu",
-        bundleIdentifier: "com.bytedance.feishu",
+        appName: "Safari",
+        bundleIdentifier: "com.apple.Safari",
         title: "Q4 planning review",
         bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
     )
 
     static let samplePaths = [
-        "/Users/bytedance/projects/github/herdr-island/README.md",
-        "/Users/bytedance/projects/github/herdr-island/Package.swift",
-        "/Users/bytedance/projects/github/herdr-island/docs/terminal-verification-2026-11-10.md",
+        "/Users/me/projects/herdr-island/README.md",
+        "/Users/me/projects/herdr-island/Package.swift",
+        "/Users/me/projects/herdr-island/Sources/IslandCore/Model.swift",
     ]
 
     public static let blockedPreview = """
-     RUN  v2.1.9 /Users/bytedance/projects/test/herdr-core
+     RUN  v2.1.9 /Users/me/projects/herdr-core
 
      ✓ test/parser.test.ts (14 tests) 68ms
      ✓ test/renderer.test.ts (9 tests) 41ms
@@ -69,7 +71,7 @@ public enum Fixtures {
 
     Allow Codex to run this command?
 
-      cwd  ~/projects/test/herdr-core
+      cwd  ~/projects/herdr-core
       mode workspace-write
 
       $ npm test -- --runInBand
@@ -105,7 +107,7 @@ public enum Fixtures {
         case .quickTask, .quickTaskCreating, .quickTaskFailed:
             _ = IslandReducer.reduce(
                 &state,
-                .openQuickTask(cwd: "/Users/bytedance/projects/github/herdr-island", kind: .claude),
+                .openQuickTask(cwd: "/Users/me/projects/herdr-island", kind: .claude),
                 now: now
             )
             _ = IslandReducer.reduce(
@@ -130,7 +132,7 @@ public enum Fixtures {
                 .lockWindow(
                     target,
                     kind: .claude,
-                    cwd: "/Users/bytedance/projects/github/herdr-island"
+                    cwd: "/Users/me/projects/herdr-island"
                 ),
                 now: now
             )
@@ -158,7 +160,7 @@ public enum Fixtures {
                 .setup(.failed(SetupFailure(.checksumMismatch))),
                 now: now
             )
-        case .summon:
+        case .summon, .summonSelection:
             _ = IslandReducer.reduce(&state, .accessibilityPermission(true), now: now)
             _ = IslandReducer.reduce(
                 &state,
@@ -167,20 +169,18 @@ public enum Fixtures {
                     context: ContextLimits.context(
                         selectedText: "The rollout plan needs a second review before Friday.",
                         url: "https://example.com/q4-plan",
-                        documentPath: "/Users/bytedance/projects/github/herdr-island/docs/q4-plan.md"
+                        documentPath: "/Users/me/projects/herdr-island/docs/q4-plan.md"
                     ),
                     at: CGPoint(x: 640, y: 420),
-                    cwd: "/Users/bytedance/projects/github/herdr-island",
+                    cwd: "/Users/me/projects/herdr-island",
                     kind: .claude
                 ),
                 now: now
             )
-            _ = IslandReducer.reduce(
-                &state,
-                .setSummonDraft("Summarize the selected paragraph and list the open risks."),
-                now: now
-            )
-        case .summonNoContext:
+            if name == .summon {
+                _ = IslandReducer.reduce(&state, .setSummonDraft("Summarize the selected paragraph and list the open risks."), now: now)
+            }
+        case .summonNoContext, .summonImported:
             _ = IslandReducer.reduce(&state, .accessibilityPermission(false), now: now)
             _ = IslandReducer.reduce(
                 &state,
@@ -188,18 +188,23 @@ public enum Fixtures {
                     target: nil,
                     context: .empty,
                     at: CGPoint(x: 640, y: 420),
-                    cwd: "/Users/bytedance/projects/github/herdr-island",
+                    cwd: "/Users/me/projects/herdr-island",
                     kind: .claude
                 ),
                 now: now
             )
+            if name == .summonImported, let id = state.summon?.delivery.id {
+                _ = IslandReducer.reduce(&state, .importDeliveryContent(.summon, draftID: id,
+                    text: "请检查截图里的错误，并对照这份说明给出修复建议。",
+                    paths: ["/tmp/screenshot.png", "/tmp/notes.md"], warning: nil), now: now)
+            }
         case .mainAgentLock, .mainAgentCrowded:
             _ = IslandReducer.reduce(
                 &state,
                 .lockWindow(
                     target,
                     kind: .claude,
-                    cwd: "/Users/bytedance/projects/github/herdr-island"
+                    cwd: "/Users/me/projects/herdr-island"
                 ),
                 now: now
             )
@@ -221,7 +226,7 @@ public enum Fixtures {
                 .lockWindow(
                     target,
                     kind: .claude,
-                    cwd: "/Users/bytedance/projects/github/herdr-island"
+                    cwd: "/Users/me/projects/herdr-island"
                 ),
                 now: now
             )
@@ -241,7 +246,7 @@ public enum Fixtures {
             _ = IslandReducer.reduce(
                 &state,
                 .beginDrop(
-                    cwd: "/Users/bytedance/projects/github/herdr-island",
+                    cwd: "/Users/me/projects/herdr-island",
                     kind: .claude,
                     branch: "island/still-fern"
                 ),
@@ -260,7 +265,7 @@ public enum Fixtures {
                 &state,
                 .previewResult(
                     PaneID("w1:p2"),
-                    .success("RUN v2.1.9 /Users/bytedance/projects/github/herdr-core\n✓ 12 tests passed · 0 failed")
+                    .success("RUN v2.1.9 /Users/me/projects/herdr-core\n✓ 12 tests passed · 0 failed")
                 ),
                 now: now
             )
@@ -303,7 +308,7 @@ public enum Fixtures {
             _ = IslandReducer.reduce(
                 &state,
                 .beginDrop(
-                    cwd: "/Users/bytedance/projects/test/pairfob",
+                    cwd: "/Users/me/projects/docs-site",
                     kind: .claude,
                     branch: "island/quiet-otter"
                 ),
@@ -313,15 +318,15 @@ public enum Fixtures {
             _ = IslandReducer.reduce(
                 &state,
                 .setDropHerdrCwds([
-                    "/Users/bytedance/projects/github/herdr-island",
-                    "/Users/bytedance/projects/test/herdr-core",
-                    "/Users/bytedance/projects/test/pairfob",
+                    "/Users/me/projects/herdr-island",
+                    "/Users/me/projects/herdr-core",
+                    "/Users/me/projects/docs-site",
                 ]),
                 now: now
             )
             _ = IslandReducer.reduce(
                 &state,
-                .setDropDefaultCwd("/Users/bytedance/projects/github/herdr-island"),
+                .setDropDefaultCwd("/Users/me/projects/herdr-island"),
                 now: now
             )
             switch name {
@@ -446,7 +451,7 @@ public enum Fixtures {
             )
         case .quickTask, .quickTaskCreating, .quickTaskFailed, .dropCreating:
             return snapshot(for: .collapsed)
-        case .summon, .summonNoContext:
+        case .summon, .summonNoContext, .summonSelection, .summonImported:
             return snapshot(for: .collapsed)
         case .windowLocked, .mainAgentLock:
             return snapshot(for: .collapsed)

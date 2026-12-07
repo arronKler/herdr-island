@@ -31,6 +31,10 @@ struct DeliveryComposerCard: View {
             }
             input
                 .padding(.top, 8)
+            if !composer.selectionActions.isEmpty {
+                selectionActions
+                    .padding(.top, 8)
+            }
             if !composer.attachments.isEmpty {
                 files
                     .padding(.top, 8)
@@ -74,16 +78,12 @@ struct DeliveryComposerCard: View {
                 dropOverlay
             }
         }
-        .dropDestination(for: URL.self) { urls, _ in
-            let paths = urls.map(\.path)
-            guard !paths.isEmpty else { return false }
-            actions.addDeliveryAttachments(surface, paths)
+        .onDrop(of: DeliveryContent.dropTypes, isTargeted: $dropTargeted) { providers in
+            guard composer.isEditable, !providers.isEmpty else { return false }
+            actions.importDeliveryContent(surface, composer.draftID, providers)
             return true
-        } isTargeted: { targeted in
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) {
-                dropTargeted = targeted
-            }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: dropTargeted)
         .task(id: composer.cwd) {
             let cwd = composer.cwd
             let available = await Task.detached(priority: .utility) {
@@ -166,6 +166,7 @@ struct DeliveryComposerCard: View {
                 recipientMark
                 Text(chipName)
                     .font(Theme.sans(12.5, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 132, alignment: .leading)
@@ -307,6 +308,26 @@ struct DeliveryComposerCard: View {
     }
 
     // MARK: - Files
+
+    private var selectionActions: some View {
+        HStack(spacing: 8) {
+            ForEach(composer.selectionActions, id: \.self) { action in
+                Button(action.title) {
+                    actions.applySelectionAction(surface, action)
+                    inputFocused = true
+                }
+                .font(Theme.sans(Theme.TypeSize.caption, weight: .medium))
+                .foregroundStyle(Theme.textSecondary)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 12)
+                .frame(height: 28)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.field))
+                .disabled(!composer.isEditable)
+                .help("\(action.title)所选内容，起草后可编辑并发送")
+                .accessibilityLabel("起草：\(action.title)所选内容")
+            }
+        }
+    }
 
     private var files: some View {
         LazyVGrid(

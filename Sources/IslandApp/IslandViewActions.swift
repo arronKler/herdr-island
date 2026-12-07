@@ -63,6 +63,11 @@ struct IslandViewActions {
     var setMainAgent: (PaneID) -> Void = { _ in }
     var deliveryRecipient: (DeliverySurface, DeliveryRecipientMode) -> Void = { _, _ in }
     var addDeliveryAttachments: (DeliverySurface, [String]) -> Void = { _, _ in }
+    var importDeliveryContent: (DeliverySurface, UUID, [NSItemProvider]) -> Void = { _, _, _ in }
+    var pasteDeliveryContent: (DeliverySurface, UUID, DeliveryContent) -> Void = { _, _, _ in }
+    var receiveExternalContent: (DeliveryContent, CGPoint) -> Bool = { _, _ in false }
+    var canReceiveExternalContent: () -> Bool = { false }
+    var applySelectionAction: (DeliverySurface, SelectionAction) -> Void = { _, _ in }
     var removeDeliveryAttachment: (DeliverySurface, String) -> Void = { _, _ in }
     var clearDeliveryOutcome: (DeliverySurface) -> Void = { _ in }
     var chooseDeliveryAttachments: (DeliverySurface) -> Void = { _ in }

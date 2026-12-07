@@ -4,6 +4,11 @@ import QuartzCore
 import SwiftUI
 
 final class IslandPanel: NSPanel {
+    /// ⌘V handling for the composer on this panel. The card's text field has no
+    /// menu route here, so the panel claims files and images before the field
+    /// editor does and forwards plain text through the responder chain.
+    var handlePaste: ((NSEvent) -> Bool)?
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
@@ -34,6 +39,12 @@ final class IslandPanel: NSPanel {
 
         // Must stay last. `isFloatingPanel` and several window properties reset the level.
         level = .statusBar
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if handlePaste?(event) == true { return true }
+        if IslandEditKeys.forward(event) { return true }
+        return super.performKeyEquivalent(with: event)
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -195,6 +206,26 @@ final class IslandPanelController: NSObject, NSWindowDelegate {
         panel.contentView = hosting
         panel.delegate = self
         panel.setFrame(frame, display: false)
+        panel.handlePaste = { [weak self] event in
+            guard ComposerPaste.isPaste(event) else { return false }
+            guard let self else { return ComposerPaste.pasteText() }
+            // Only the surface on screen may take the paste; a retained draft
+            // behind another surface must not swallow ⌘V.
+            let composer: DeliveryComposerPresentation
+            let surface: DeliverySurface
+            switch self.presentation.surface {
+            case .drop where self.presentation.drop != nil:
+                (surface, composer) = (.drop, self.presentation.drop!.composer)
+            case .deck where self.presentation.quickTask == nil && self.presentation.windowTask != nil:
+                (surface, composer) = (.lock, self.presentation.windowTask!.composer)
+            default:
+                return ComposerPaste.pasteText()
+            }
+            guard composer.isEditable else { return ComposerPaste.pasteText() }
+            return ComposerPaste.claim(event) { content in
+                self.actions.pasteDeliveryContent(surface, composer.draftID, content)
+            }
+        }
 
         animator = FrameAnimator { [weak self] frame in
             self?.panel.setFrame(frame, display: true)

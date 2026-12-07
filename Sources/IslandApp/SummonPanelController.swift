@@ -50,6 +50,15 @@ final class SummonPanelController: NSObject, NSWindowDelegate {
         hosting.autoresizingMask = [.width, .height]
         panel.contentView = hosting
         panel.delegate = self
+        panel.handlePaste = { [weak self] event in
+            guard ComposerPaste.isPaste(event) else { return false }
+            guard let self, let composer = self.summon?.composer, composer.isEditable else {
+                return ComposerPaste.pasteText()
+            }
+            return ComposerPaste.claim(event) { content in
+                self.actions.pasteDeliveryContent(.summon, composer.draftID, content)
+            }
+        }
 
         animator = FrameAnimator { [weak self] frame in
             self?.panel.setFrame(frame, display: true)
@@ -138,6 +147,8 @@ final class SummonPanelController: NSObject, NSWindowDelegate {
         animator?.cancel()
         panel.setFrame(targetFrame(for: summon), display: true)
     }
+
+    func makeKey() { panel.makeKeyAndOrderFront(nil) }
 
     private func targetFrame(for summon: SummonPresentation) -> CGRect {
         IslandGeometry.summonFrame(

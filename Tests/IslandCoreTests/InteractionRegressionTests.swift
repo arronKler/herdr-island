@@ -7,7 +7,7 @@ final class InteractionRegressionTests: XCTestCase {
     private let window = WindowTarget(
         windowID: 4242,
         ownerPID: 777,
-        appName: "Feishu",
+        appName: "Safari",
         title: "Q4 planning review",
         bounds: CGRect(x: 100, y: 100, width: 900, height: 600)
     )
@@ -63,7 +63,7 @@ final class InteractionRegressionTests: XCTestCase {
     func testOpenQuickTaskIsRejectedWhileAnotherSurfaceOwnsThePanel() {
         var dropping = IslandState()
         _ = dropping.apply(.beginDrop(
-            cwd: "/tmp/pairfob",
+            cwd: "/tmp/docs-site",
             kind: .claude,
             branch: "island/quiet-otter"
         ), at: t0)
@@ -150,7 +150,7 @@ final class InteractionRegressionTests: XCTestCase {
     func testHotKeyOnAComposingDropSavesItsDraft() {
         var state = IslandState()
         _ = state.apply(.beginDrop(
-            cwd: "/tmp/pairfob",
+            cwd: "/tmp/docs-site",
             kind: .claude,
             branch: "island/quiet-otter"
         ), at: t0)
@@ -164,7 +164,7 @@ final class InteractionRegressionTests: XCTestCase {
         XCTAssertFalse(state.dropActive)
         XCTAssertEqual(state.dropDraftRecovery?.draft, "Review this window")
         XCTAssertEqual(state.dropDraftRecovery?.kind, .codex)
-        XCTAssertEqual(state.dropDraftRecovery?.cwd, "/tmp/pairfob")
+        XCTAssertEqual(state.dropDraftRecovery?.cwd, "/tmp/docs-site")
 
         _ = state.apply(.beginDrop(
             cwd: "/tmp/other",

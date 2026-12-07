@@ -100,7 +100,7 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(composer.send.canSubmit, true)
         XCTAssertEqual(
             composer.contextSummary,
-            "Feishu · Q4 planning review · 已选 53 字 · 链接 · 文件 · 窗口截图"
+            "Safari · Q4 planning review · 已选 53 字 · 链接 · 文件 · 窗口截图"
         )
         XCTAssertFalse(composer.notices.contains { $0.action == .openAccessibility })
         XCTAssertGreaterThan(summon.summon?.height ?? 0, 180)
@@ -109,8 +109,7 @@ final class FixtureTests: XCTestCase {
         let plainComposer = try XCTUnwrap(plain.summon?.composer)
         XCTAssertEqual(plainComposer.hasWindow, false)
         XCTAssertEqual(plainComposer.contextSummary, "仅文字")
-        XCTAssertTrue(plainComposer.notices.contains { $0.action == .openAccessibility })
-        XCTAssertTrue(plainComposer.notices.contains { $0.text == "未授权辅助功能 · 只发文字和文件" })
+        XCTAssertFalse(plainComposer.notices.contains { $0.action == .openAccessibility })
 
         // The summon is its own panel: the island surface stays untouched.
         XCTAssertEqual(summon.surface, .ambient)

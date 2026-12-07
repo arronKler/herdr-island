@@ -8,8 +8,8 @@ final class ReducerSummonTests: XCTestCase {
     private let target = WindowTarget(
         windowID: 4242,
         ownerPID: 777,
-        appName: "Feishu",
-        bundleIdentifier: "com.bytedance.feishu",
+        appName: "Safari",
+        bundleIdentifier: "com.apple.Safari",
         title: "Q4 planning review",
         bounds: CGRect(x: 200, y: 100, width: 900, height: 600)
     )
@@ -56,11 +56,11 @@ final class ReducerSummonTests: XCTestCase {
 
         let p = presentation(of: state, at: t0)
         XCTAssertEqual(p.summon?.point, point)
-        XCTAssertEqual(p.summon?.appName, "Feishu")
+        XCTAssertEqual(p.summon?.appName, "Safari")
         XCTAssertEqual(p.summon?.windowTitle, "Q4 planning review")
         XCTAssertEqual(p.summon?.composer.hasWindow, true)
         XCTAssertEqual(p.summon?.composer.surface, .summon)
-        XCTAssertEqual(p.summon?.composer.contextSummary, "Feishu · Q4 planning review · 已选 16 字 · 链接 · 文件 · 窗口截图")
+        XCTAssertEqual(p.summon?.composer.contextSummary, "Safari · Q4 planning review · 已选 16 字 · 链接 · 文件 · 窗口截图")
     }
 
     func testOpenIsRejectedWhileAnotherTaskIsCreating() {

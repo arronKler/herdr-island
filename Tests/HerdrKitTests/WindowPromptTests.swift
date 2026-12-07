@@ -7,8 +7,8 @@ final class WindowPromptTests: XCTestCase {
     private let target = WindowTarget(
         windowID: 4242,
         ownerPID: 999,
-        appName: "Feishu",
-        bundleIdentifier: "com.bytedance.feishu",
+        appName: "Safari",
+        bundleIdentifier: "com.apple.Safari",
         title: "Q4 planning review",
         bounds: CGRect(x: 420, y: 180, width: 900, height: 620)
     )
@@ -23,8 +23,8 @@ final class WindowPromptTests: XCTestCase {
             task: "Summarize the decisions",
             capturedAt: capturedAt
         )
-        XCTAssertTrue(text.hasPrefix("[Main agent drop] Feishu — \"Q4 planning review\""))
-        XCTAssertTrue(text.contains("Window: Feishu · 900×620"))
+        XCTAssertTrue(text.hasPrefix("[Main agent drop] Safari — \"Q4 planning review\""))
+        XCTAssertTrue(text.contains("Window: Safari · 900×620"))
         XCTAssertTrue(text.contains("Screenshot: /tmp/capture.png"))
         XCTAssertTrue(text.contains("Read the screenshot and files before doing the task."))
         XCTAssertTrue(text.contains("Task:\nSummarize the decisions"))
@@ -40,14 +40,14 @@ final class WindowPromptTests: XCTestCase {
             capturedAt: capturedAt,
             label: "Window"
         )
-        XCTAssertTrue(text.hasPrefix("[Window] Feishu — \"Q4 planning review\""))
+        XCTAssertTrue(text.hasPrefix("[Window] Safari — \"Q4 planning review\""))
         XCTAssertFalse(text.contains("[Main agent drop]"))
     }
 
     func testPromptCarriesAutomaticContextAndEncodedAttachmentPaths() {
         let context = ContextLimits.context(
             selectedText: "  The launch date moved to December.  ",
-            url: "https://feishu.cn/docx/abc",
+            url: "https://example.com/docs/q4-plan",
             documentPath: "/Users/me/notes/q4.md"
         )
         let text = WindowPrompt.text(
@@ -59,7 +59,7 @@ final class WindowPromptTests: XCTestCase {
             capturedAt: capturedAt
         )
 
-        XCTAssertTrue(text.contains("URL: https://feishu.cn/docx/abc"))
+        XCTAssertTrue(text.contains("URL: https://example.com/docs/q4-plan"))
         XCTAssertTrue(text.contains("Document: /Users/me/notes/q4.md"))
         XCTAssertTrue(text.contains("Selected text (34 chars):"))
         XCTAssertTrue(text.contains("The launch date moved to December."))

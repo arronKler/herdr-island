@@ -7,8 +7,8 @@ final class WindowLockTests: XCTestCase {
     private let target = WindowTarget(
         windowID: 4242,
         ownerPID: 777,
-        appName: "Feishu",
-        bundleIdentifier: "com.bytedance.feishu",
+        appName: "Safari",
+        bundleIdentifier: "com.apple.Safari",
         title: "Q4 planning review",
         bounds: CGRect(x: 200, y: 100, width: 900, height: 600)
     )
@@ -49,7 +49,7 @@ final class WindowLockTests: XCTestCase {
         let p = presentation(of: state, at: t0)
 
         XCTAssertTrue(p.isExpanded)
-        XCTAssertEqual(p.windowLock?.appName, "Feishu")
+        XCTAssertEqual(p.windowLock?.appName, "Safari")
         XCTAssertEqual(p.windowLock?.displayTitle, "Q4 planning review")
         XCTAssertEqual(state.mainAgent?.pane, PaneID("w1:p1"))
 

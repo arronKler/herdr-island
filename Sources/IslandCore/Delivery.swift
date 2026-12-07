@@ -377,6 +377,8 @@ public struct DeliveryPlan: Sendable, Equatable {
 }
 
 public struct DeliveryDraft: Sendable, Equatable {
+    /// An asynchronous import may only update the card that accepted it.
+    public let id: UUID
     public var text: String
     public var recipient: DeliveryRecipientMode
     public var kind: AgentKindOption
@@ -388,9 +390,11 @@ public struct DeliveryDraft: Sendable, Equatable {
     public var outcome: DeliveryOutcome?
     public var error: String?
     public var attachmentWarning: String?
+    public var importsInFlight: Set<UUID> = []
 
     public init(
         text: String = "",
+        id: UUID = UUID(),
         recipient: DeliveryRecipientMode = .main,
         kind: AgentKindOption = .claude,
         cwd: String,
@@ -402,6 +406,7 @@ public struct DeliveryDraft: Sendable, Equatable {
         error: String? = nil,
         attachmentWarning: String? = nil
     ) {
+        self.id = id
         self.text = text
         self.recipient = recipient
         self.kind = kind
@@ -472,6 +477,7 @@ public enum DeliveryPolicy {
         agents: [PaneID: Agent],
         hasQueued: Bool
     ) -> SubmissionDecision {
+        guard draft.importsInFlight.isEmpty else { return .incomplete }
         guard !draft.trimmedText.isEmpty else { return .incomplete }
         if draft.recipient == .new, draft.trimmedCwd.isEmpty { return .incomplete }
 
@@ -625,6 +631,8 @@ public struct DeliverySendPresentation: Sendable, Equatable {
 }
 
 public struct DeliveryComposerPresentation: Sendable, Equatable {
+    public let draftID: UUID
+    public let selectionActions: [SelectionAction]
     public let surface: DeliverySurface
     public let text: String
     public let placeholder: String
@@ -678,8 +686,12 @@ public struct DeliveryComposerPresentation: Sendable, Equatable {
         isEditable: Bool,
         phaseLabel: String?,
         hasWindow: Bool,
-        contextSummary: String? = nil
+        contextSummary: String? = nil,
+        draftID: UUID = UUID(),
+        selectionActions: [SelectionAction] = []
     ) {
+        self.draftID = draftID
+        self.selectionActions = selectionActions
         self.surface = surface
         self.text = text
         self.placeholder = placeholder
@@ -705,5 +717,26 @@ public struct DeliveryComposerPresentation: Sendable, Equatable {
         self.phaseLabel = phaseLabel
         self.hasWindow = hasWindow
         self.contextSummary = contextSummary
+    }
+}
+
+/// These actions draft a request; sending still goes through DeliveryPolicy.
+public enum SelectionAction: String, CaseIterable, Sendable {
+    case summarize, explain, translate
+
+    public var title: String {
+        switch self {
+        case .summarize: "总结"
+        case .explain: "解释"
+        case .translate: "翻译"
+        }
+    }
+
+    public var prompt: String {
+        switch self {
+        case .summarize: "请总结所选内容，提炼关键结论和待办事项。"
+        case .explain: "请解释所选内容，说明关键概念、原因和需要注意的地方。"
+        case .translate: "请翻译所选内容：外语译为简体中文，中文译为英文，保留原意和格式。"
+        }
     }
 }

@@ -158,7 +158,9 @@ struct LiquidDropOverlay: View {
                         composerWasDetached = true
                         composerPoint = point
                         actions.openDropComposer()
-                    }
+                    },
+                    canReceiveContent: actions.canReceiveExternalContent,
+                    onReceiveContent: actions.receiveExternalContent
                 )
                 .frame(width: size.width, height: size.height)
 
@@ -227,6 +229,7 @@ struct LiquidDropOverlay: View {
         let composer = drop.composer
         var height: CGFloat = 24 + 28
         height += 8 + estimatedInputHeight(composer.text)
+        if !composer.selectionActions.isEmpty { height += 8 + 28 }
         if !composer.attachments.isEmpty {
             let rows = max(1, Int(ceil(Double(composer.attachments.count) / 2)))
             height += 8 + CGFloat(rows) * 28 + CGFloat(rows - 1) * 4

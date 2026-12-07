@@ -92,7 +92,7 @@ public struct SummonDraftRecovery: Sendable, Equatable {
 }
 
 public struct IslandState: Sendable, Equatable {
-    var isCreatingTask: Bool {
+    public var isCreatingTask: Bool {
         quickTask?.phase == .creating || (drop?.isBusy ?? false)
             || windowTask?.phase == .preparing || windowTask?.phase == .sending
             || summon?.phase == .preparing || summon?.phase == .sending

@@ -476,6 +476,52 @@ final class IslandStore: ObservableObject {
     }
 
     func closeSummon() { handle(.closeSummon) }
+
+    var canReceiveExternalContent: Bool {
+        state.setup.isReady && !state.isCreatingTask && !state.windowDragActive
+            && (state.summon == nil || state.summon?.phase == .editing)
+    }
+
+    /// Explicit content entry points must not capture an unrelated window.
+    /// Reuse an editable card and preserve its draft instead of toggling it shut.
+    @discardableResult
+    func receiveExternalContent(_ content: DeliveryContent, at point: CGPoint, selection: Bool = false) -> Bool {
+        guard canReceiveExternalContent, !content.isEmpty else { return false }
+        summonCloseTask?.cancel()
+        summonCloseTask = nil
+        let opensCard = state.summon == nil
+        if opensCard {
+            let kind = AgentKindOption(rawValue: UserDefaults.standard.string(forKey: Self.quickTaskKindKey) ?? "") ?? .claude
+            let cwd = cachedFocusedCwd ?? FileManager.default.homeDirectoryForCurrentUser.path
+            let context = selection ? ContextLimits.context(selectedText: content.text) : .empty
+            summonCwdChosen = state.summonDraftRecovery != nil
+            handle(.openSummon(target: nil, context: context, at: point, cwd: cwd, kind: kind))
+            refreshFocusedCwd(updateOpenTask: false, updateSummon: true)
+        }
+        guard let draft = state.summon?.delivery else { return false }
+        // A Services selection gets the same quick actions as the hotkey. If
+        // a card is already open, append it literally so neither input is lost.
+        let selectionIsContext = selection && opensCard
+        handle(.importDeliveryContent(.summon, draftID: draft.id,
+            text: selectionIsContext ? nil : content.text, paths: content.paths, warning: content.warning))
+        return true
+    }
+
+    func importDeliveryContent(_ surface: DeliverySurface, draftID: UUID, providers: [NSItemProvider]) {
+        let importID = UUID()
+        handle(.beginDeliveryImport(surface, draftID: draftID, importID: importID))
+        Task { [weak self] in
+            let content = await DeliveryContent.load(providers)
+            self?.handle(.importDeliveryContent(surface, draftID: draftID, importID: importID,
+                text: content.text, paths: content.paths, warning: content.warning))
+        }
+    }
+    /// Pasteboard content is already read, so it lands in the draft without the
+    /// in-flight gate that exists for item providers.
+    func importDeliveryContent(_ surface: DeliverySurface, draftID: UUID, content: DeliveryContent) {
+        handle(.importDeliveryContent(surface, draftID: draftID,
+            text: content.text, paths: content.paths, warning: content.warning))
+    }
     func setSummonDraft(_ text: String) { handle(.setSummonDraft(text)) }
 
     func setSummonKind(_ kind: AgentKindOption) {

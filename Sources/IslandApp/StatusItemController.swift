@@ -9,6 +9,8 @@ final class StatusItemController: NSObject, NSMenuItemValidation {
 
     var onToggle: (() -> Void)?
     var onNewTask: (() -> Void)?
+    var onSummon: (() -> Void)?
+    var onClipboard: (() -> Void)?
     var onSettings: (() -> Void)?
     var onCheckForUpdates: (() -> Void)?
     var canCheckForUpdates: (() -> Bool)?
@@ -40,6 +42,13 @@ final class StatusItemController: NSObject, NSMenuItemValidation {
         )
         newTask.target = self
         menu.addItem(newTask)
+
+        let summon = NSMenuItem(title: "随手投递…  ⌃⌥⏎", action: #selector(summonPressed), keyEquivalent: "")
+        summon.target = self
+        menu.addItem(summon)
+        let clipboard = NSMenuItem(title: "投递剪贴板内容…", action: #selector(clipboardPressed), keyEquivalent: "")
+        clipboard.target = self
+        menu.addItem(clipboard)
 
         let settings = NSMenuItem(
             title: "设置…",
@@ -106,6 +115,9 @@ final class StatusItemController: NSObject, NSMenuItemValidation {
         onNewTask?()
     }
 
+    @objc private func summonPressed() { onSummon?() }
+    @objc private func clipboardPressed() { onClipboard?() }
+
     @objc private func openSettings() {
         onSettings?()
     }
@@ -118,7 +130,9 @@ final class StatusItemController: NSObject, NSMenuItemValidation {
         if menuItem.action == #selector(checkForUpdates) {
             return canCheckForUpdates?() ?? false
         }
-        if menuItem.action == #selector(newTaskPressed) {
+        if menuItem.action == #selector(newTaskPressed)
+            || menuItem.action == #selector(summonPressed)
+            || menuItem.action == #selector(clipboardPressed) {
             return presentation?.setup == nil
         }
         return true

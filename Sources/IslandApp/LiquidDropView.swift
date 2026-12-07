@@ -27,6 +27,8 @@ struct LiquidDropView: NSViewRepresentable {
     var onDragMove: (_ local: CGPoint, _ screen: CGPoint) -> Void
     var onDragEnd: (_ local: CGPoint, _ screen: CGPoint, _ detached: Bool) -> Void
     var onOpenComposer: (CGPoint) -> Void
+    var canReceiveContent: () -> Bool
+    var onReceiveContent: (DeliveryContent, CGPoint) -> Bool
 
     func makeNSView(context: Context) -> LiquidDropSurfaceView {
         let view = LiquidDropSurfaceView()
@@ -55,6 +57,8 @@ struct LiquidDropView: NSViewRepresentable {
         view.onDragMove = onDragMove
         view.onDragEnd = onDragEnd
         view.onOpenComposer = onOpenComposer
+        view.canReceiveContent = canReceiveContent
+        view.onReceiveContent = onReceiveContent
         view.applyConfiguration()
     }
 }
@@ -79,6 +83,8 @@ final class LiquidDropSurfaceView: NSView {
     var onDragMove: (CGPoint, CGPoint) -> Void = { _, _ in }
     var onDragEnd: (CGPoint, CGPoint, Bool) -> Void = { _, _, _ in }
     var onOpenComposer: (CGPoint) -> Void = { _ in }
+    var canReceiveContent: () -> Bool = { false }
+    var onReceiveContent: (DeliveryContent, CGPoint) -> Bool = { _, _ in false }
 
     // The design's constants.
     private let breakDistance: CGFloat = 96
@@ -152,6 +158,14 @@ final class LiquidDropSurfaceView: NSView {
 
     override var isFlipped: Bool { true }
     override var isOpaque: Bool { false }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        registerForDraggedTypes(DeliveryContent.pasteboardTypes)
+        toolTip = "拖出水滴投递任务；也可把文字、图片或文件拖到水滴上"
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     deinit {
         timer?.invalidate()
@@ -528,6 +542,35 @@ final class LiquidDropSurfaceView: NSView {
     }
 
     // MARK: - Mouse
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let local = convert(sender.draggingLocation, from: nil)
+        let accepts = visible && !lockMode && canReceiveContent()
+            && hypot(local.x - point.x, local.y - point.y) <= hitRadius
+            && DeliveryContent.supports(sender.draggingPasteboard)
+        hover = accepts
+        needsDisplay = true
+        return accepts ? .copy : []
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        hover = false
+        needsDisplay = true
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        !draggingUpdated(sender).isEmpty
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard prepareForDragOperation(sender) else { return false }
+        let content = DeliveryContent.read(sender.draggingPasteboard)
+        hover = false
+        needsDisplay = true
+        return onReceiveContent(content, NSEvent.mouseLocation)
+    }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 

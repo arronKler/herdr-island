@@ -61,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             rules: rules
         )
         self.store = store
+        NSApp.servicesProvider = self
 
         let viewActions = makeViewActions(store: store)
         let panelController = IslandPanelController(
@@ -103,6 +104,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         statusItemController.onSettings = { [weak self] in self?.showSettings() }
+        statusItemController.onSummon = { [weak store] in store?.summonComposer() }
+        statusItemController.onClipboard = { [weak self, weak store] in
+            guard let store, store.canReceiveExternalContent else { NSSound.beep(); return }
+            let content = DeliveryContent.read(.general)
+            guard store.receiveExternalContent(content, at: NSEvent.mouseLocation) else { NSSound.beep(); return }
+            self?.summonController?.makeKey()
+        }
         statusItemController.onQuit = { NSApp.terminate(nil) }
 
         if !options.demo {
@@ -231,6 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        NSApp.servicesProvider = nil
         NotificationCenter.default.removeObserver(self)
         hotKey?.unregister()
         hotKey = nil
@@ -245,6 +254,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         tetherController?.stop()
         dragCoordinator?.cancel()
         store?.stop()
+    }
+
+    @objc func askIsland(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        let content = DeliveryContent.read(pasteboard)
+        guard !content.isEmpty else {
+            error.pointee = "请选择文字或文件后重试。"
+            return
+        }
+        guard store?.receiveExternalContent(content, at: NSEvent.mouseLocation, selection: content.paths.isEmpty && content.text != nil) == true else {
+            error.pointee = "请先完成 Herdr 设置，或等待当前投递结束后重试。"
+            return
+        }
+        summonController?.makeKey()
     }
 
     @objc private func screenParametersChanged() {
@@ -372,6 +394,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         actions.addDeliveryAttachments = { [weak store] surface, paths in
             store?.addDeliveryAttachments(surface, paths)
+        }
+        actions.importDeliveryContent = { [weak store] surface, id, providers in
+            store?.importDeliveryContent(surface, draftID: id, providers: providers)
+        }
+        actions.pasteDeliveryContent = { [weak store] surface, id, content in
+            store?.importDeliveryContent(surface, draftID: id, content: content)
+        }
+        actions.canReceiveExternalContent = { [weak store] in store?.canReceiveExternalContent ?? false }
+        actions.receiveExternalContent = { [weak store] content, point in
+            store?.receiveExternalContent(content, at: point) ?? false
+        }
+        actions.applySelectionAction = { [weak store] surface, action in
+            store?.handle(.applySelectionAction(surface, action))
         }
         actions.removeDeliveryAttachment = { [weak store] surface, path in
             store?.removeDeliveryAttachment(surface, path)

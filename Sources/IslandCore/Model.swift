@@ -322,6 +322,7 @@ public struct DropDraftRecovery: Sendable, Equatable {
     public var kind: AgentKindOption
     public var cwd: String
     public var useWorktree: Bool
+    public var attachments: [DeliveryAttachment] = []
     public var creation: TaskCreationProgress? = nil
     public var error: String? = nil
 
